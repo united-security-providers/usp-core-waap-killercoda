@@ -17,7 +17,7 @@
 #   test <scenario>             up, replay the user journey (info.md exec blocks + verify.sh), down
 #   list                        list scenarios (see structure.json)
 #
-# env: KC_ENGINE=docker|podman (auto-detected), KEEP=1 (test: keep cluster), KC_STEP_TIMEOUT, KC_VERIFY_TIMEOUT
+# env: KC_ENGINE=docker|podman (auto-detected), KEEP=1 (test: keep cluster), KC_NO_TMUX=1 (shell: no split layout), KC_STEP_TIMEOUT, KC_VERIFY_TIMEOUT
 
 set -euo pipefail
 
@@ -167,7 +167,11 @@ cmd_up() {
 }
 
 cmd_shell() {
-  $ENGINE exec -it "$RUNNER" bash --rcfile /opt/kc/kcrc -i
+  if [ "${KC_NO_TMUX:-0}" = 1 ]; then
+    $ENGINE exec -it "$RUNNER" bash --rcfile /opt/kc/kcrc -i
+  else
+    $ENGINE exec -it -e TERM=xterm-256color "$RUNNER" /opt/kc/tmux.sh
+  fi
 }
 
 cmd_logs() {

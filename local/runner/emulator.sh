@@ -56,6 +56,19 @@ run_bg() {
     > "${LOG_DIR}/background$1_stdout.log" 2> "${LOG_DIR}/background$1_stderr.log" &)
 }
 
+# render_md <file> : strip comments (REUSE header, test:exec), resolve killercoda markup, render with glow if available
+render_md() {
+  python3 - "$1" << 'EOF' | if command -v glow > /dev/null; then glow -s "${KC_GLOW_STYLE:-dark}" -w "${KC_TEXT_WIDTH:-100}" -; else cat; fi
+import html, re, sys
+s = open(sys.argv[1], encoding="utf-8").read()
+s = re.sub(r"<!--.*?-->", "", s, flags=re.S)
+s = re.sub(r"\{\{TRAFFIC_HOST1_(\d+)\}\}", r"http://localhost:\1", s)
+s = re.sub(r"\{\{(exec|copy)?\}\}", "", s)
+s = re.sub(r"\n{3,}", "\n\n", html.unescape(s)).strip() + "\n"
+sys.stdout.write(s)
+EOF
+}
+
 case "${1:-}" in
   start)
     mkdir -p "$LOG_DIR" ~/.kc
@@ -70,12 +83,13 @@ case "${1:-}" in
     case "$2" in
       0) echo "Intro: $(jq -r '.title' "$INDEX")" ;;
       finish) echo "Finish" ;;
-      *) echo "Step $2: $(step_field "$2" title)" ;;
+      # some titles already carry the "Step <n>:" prefix
+      *) t=$(step_field "$2" title); [[ "$t" == Step* ]] && echo "$t" || echo "Step $2: $t" ;;
     esac
     ;;
   text)
     f=$(step_field "$2" text)
-    [ -n "$f" ] && cat "${SCENARIO_DIR}/${f}"
+    [ -n "$f" ] && render_md "${SCENARIO_DIR}/${f}"
     ;;
   bg)
     run_bg "$2"

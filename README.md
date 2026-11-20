@@ -15,7 +15,7 @@ Hands-on scenarios showing the features of [USP Core WAAP](https://www.united-se
 | **What you need** | a web browser (killercoda account) | Linux or Windows (WSL2) with `docker` or `podman`, `jq`, `python3`, `make` |
 | **Environment** | Kubernetes cluster provided by [killercoda](https://killercoda.com/united-security-providers) | [kind](https://kind.sigs.k8s.io/) cluster on your machine, a runner container mimics the killercoda host |
 | **Start** | open the scenario URL (see [list below](#scenarios)) | `make up SCENARIO=<scenario>` and `make shell SCENARIO=<scenario>` |
-| **Instructions** | rendered next to the terminal | scenario markdown (on github or `kc-text` in the terminal) |
+| **Instructions** | rendered next to the terminal | left pane of the terminal (tmux), or scenario markdown on github |
 | **Check a step** | `CHECK` button | `kc-next` |
 | **Web UIs (traffic)** | killercoda traffic links | `http://localhost:<node-port>` |
 | **Time limit** | limited session duration | none (`make down SCENARIO=<scenario>` to clean up) |
@@ -68,10 +68,25 @@ make shell SCENARIO=usp-core-waap-intro  # open the killercoda-like terminal
 make down SCENARIO=usp-core-waap-intro   # remove cluster and runner when done
 ```
 
-Within the terminal follow the scenario steps (rendered on github or shown in the terminal via `kc-text`) and use
+The terminal is split (tmux): the instructions of the current step on the left, the shell on the right. Follow the scenario steps and use
 
 * `kc-next` : verify the current step (like `CHECK`) and continue with the next one
 * `kc-verify [n]`, `kc-step n`, `kc-text [n]`, `kc-help`
+
+Basic tmux handling (`Ctrl-b` is the tmux prefix: press `Ctrl` + `b`, release, then press the key):
+
+| Action | How |
+|--------|-----|
+| switch between instructions and shell | click into the pane, or `Ctrl-b o` (or `Ctrl-b` + arrow key) |
+| scroll the instructions | mouse wheel or arrow keys / `PgUp` / `PgDn` in the left pane (`q` re-renders the text, e.g. after resizing the window) |
+| scroll the shell output | mouse wheel, or `Ctrl-b [` then arrow keys / `PgUp` (`q` to leave scroll mode) |
+| select and copy text | hold `Shift` while selecting with the mouse, then copy as usual in your terminal (e.g. `Ctrl-Shift-c`); on macOS terminals use `Option` instead of `Shift` |
+| paste into the shell | as usual in your terminal (e.g. `Ctrl-Shift-v`, middle click) |
+| zoom a pane to full window (and back) | `Ctrl-b z` |
+| detach (scenario keeps running) | `Ctrl-b d`, re-attach with `make shell SCENARIO=<scenario>` |
+| close the terminal | `exit` in the shell |
+
+Prefer a single plain shell without tmux? Use `KC_NO_TMUX=1 make shell SCENARIO=<scenario>` (instructions then via `kc-text`).
 
 Node-ports (30022 30070 30080 30081 30090) are accessible from your browser via `http://localhost:<port>` (instead of the killercoda traffic links). Setup logs are in `/var/log/killercoda/` within the terminal (or `local/kc logs <scenario>`).
 

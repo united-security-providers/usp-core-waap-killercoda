@@ -16,19 +16,30 @@ KC_EMULATOR="${KC_EMULATOR:-/opt/kc/emulator.sh}"
 
 kc-current() { cat ~/.kc/current-step 2>/dev/null || echo 0; }
 
-# kc-step <n> : enter a step (start its background script, show text unless KC_QUIET=1, run its foreground in this shell)
-kc-step() {
-  local n=$1 fg
-  echo "$n" > ~/.kc/current-step
-  # intro background is started by "emulator.sh start"
-  [ "$n" = 0 ] || "$KC_EMULATOR" bg "$n"
-  if [ -z "${KC_QUIET:-}" ]; then
+kc-in-tmux() { [ -n "${TMUX:-}" ] && tmux has-session -t kc 2>/dev/null; }
+
+# kc-show <n> : show the text of step n in the tmux text pane (foreground scripts may clear the shell), inline otherwise
+kc-show() {
+  local n=$1
+  if kc-in-tmux; then
+    tmux respawn-pane -k -t kc:0.0 "/opt/kc/tmux.sh text $n"
+    echo ">>> $("$KC_EMULATOR" title "$n") (instructions in the left pane)"
+  else
     echo "=================================================================="
     "$KC_EMULATOR" title "$n"
     echo "=================================================================="
     "$KC_EMULATOR" text "$n"
     echo
   fi
+}
+
+# kc-step <n> : enter a step (start its background script, show text unless KC_QUIET=1, run its foreground in this shell)
+kc-step() {
+  local n=$1 fg
+  echo "$n" > ~/.kc/current-step
+  # intro background is started by "emulator.sh start"
+  [ "$n" = 0 ] || "$KC_EMULATOR" bg "$n"
+  [ -n "${KC_QUIET:-}" ] || kc-show "$n"
   fg=$("$KC_EMULATOR" fg "$n")
   # killercoda types foreground scripts into the terminal, hence sourced
   # shellcheck disable=SC1090
@@ -53,13 +64,16 @@ kc-next() {
   n=$(kc-current)
   [ "$n" = 0 ] || kc-verify "$n" || return 1
   if [ "$n" -ge "$("$KC_EMULATOR" steps)" ]; then
-    "$KC_EMULATOR" text finish
+    kc-show finish
     return 0
   fi
   kc-step $((n + 1))
 }
 
-kc-text() { "$KC_EMULATOR" text "${1:-$(kc-current)}" | less -R; }
+kc-text() {
+  local n=${1:-$(kc-current)}
+  if kc-in-tmux; then kc-show "$n"; else "$KC_EMULATOR" text "$n" | less -R; fi
+}
 
 kc-help() {
   cat << 'EOF'
@@ -68,6 +82,9 @@ kc-verify N  run the verify script of step N (default: current)
 kc-step N    (re-)enter step N
 kc-text N    show the instructions of step N (default: current)
 logs         /var/log/killercoda/background*_std{out,err}.log
+tmux         left pane = instructions (scroll with mouse/arrows, q re-renders), right pane = shell,
+             switch panes by mouse or Ctrl-b o, detach with Ctrl-b d (re-attach with 'local/kc shell'),
+             select text with shift + mouse
 EOF
 }
 
