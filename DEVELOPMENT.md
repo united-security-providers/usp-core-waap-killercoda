@@ -187,7 +187,7 @@ in the following example the `usp-core-waap-operator:1.0.1` artifact will be cop
 
 ```shell
 docker pull devuspregistry.azurecr.io/usp/core/waap/usp-core-waap-operator:1.0.1
-docker tag devuspregistry.azurecr.io/usp/core/waap/demo/usp-core-waap-operator:1.0.1
+docker tag devuspregistry.azurecr.io/usp/core/waap/usp-core-waap-operator:1.0.1 devuspregistry.azurecr.io/usp/core/waap/demo/usp-core-waap-operator:1.0.1
 docker push devuspregistry.azurecr.io/usp/core/waap/demo/usp-core-waap-operator:1.0.1
 ```
 
