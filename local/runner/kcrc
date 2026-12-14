@@ -37,6 +37,7 @@ kc-show() {
 kc-step() {
   local n=$1 fg
   echo "$n" > ~/.kc/current-step
+  rm -f ~/.kc/intro-pending
   # intro background is started by "emulator.sh start"
   [ "$n" = 0 ] || "$KC_EMULATOR" bg "$n"
   [ -n "${KC_QUIET:-}" ] || kc-show "$n"
@@ -89,7 +90,6 @@ EOF
 }
 
 if [[ $- == *i* ]] && [ -f ~/.kc/intro-pending ]; then
-  rm ~/.kc/intro-pending
   kc-step 0
   echo
   echo ">>> type 'kc-next' to start step 1 (and 'kc-help' for more)"

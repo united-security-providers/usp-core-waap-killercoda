@@ -106,7 +106,7 @@ For a patch release of a single scenario setting `CORE_WAAP_HELM_VERSION="2.1.3"
 
 ## Automated scenario tests
 
-`make test SCENARIO=<scenario>` (or `make test-all`) replays the user journey in a fresh kind cluster and removes it afterwards (`KEEP=1` keeps it for inspection):
+`make test SCENARIO=<scenario>` (or `make test-all`, `make list` shows the scenarios) replays the user journey in a fresh kind cluster and removes it afterwards (`KEEP=1` keeps it for inspection):
 
 * for the intro and every step: start its background script, run its foreground script, execute all `{{exec}}` blocks of its markdown in document order (including the ones within solution sections) in one persistent shell, then poll the step's `verify.sh` like a user pressing `CHECK`
 * failing blocks are retried (a user would retry too) and reported as `RETRIED` in the summary, `{{exec interrupt}}` blocks are stopped after 15s

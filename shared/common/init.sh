@@ -17,6 +17,9 @@ source "${STAGING_DIR}/shared-profile.env"
 source "${STAGING_DIR}/shared-lib-operator.sh"
 source "${STAGING_DIR}/shared-lib-waap.sh"
 
-# killercoda node ip (overridden by KC_NODE_IP when running in a local kind cluster)
-NODE_IP="${KC_NODE_IP:-${NODE_IP:-172.30.1.2}}"
+# ip to reach node-ports: worker node if any (2-node scenarios), control-plane otherwise; works on killercoda and kind
+NODE_IP_JSONPATH='{.items[0].status.addresses[?(@.type=="InternalIP")].address}'
+NODE_IP=$(kubectl get nodes -l '!node-role.kubernetes.io/control-plane' -o jsonpath="${NODE_IP_JSONPATH}" 2> /dev/null)
+[ -n "${NODE_IP}" ] || NODE_IP=$(kubectl get nodes -o jsonpath="${NODE_IP_JSONPATH}" 2> /dev/null)
+[ -n "${NODE_IP}" ] || log_error "failed to determine node ip"
 export NODE_IP

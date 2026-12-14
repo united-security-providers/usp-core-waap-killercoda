@@ -12,8 +12,8 @@
 clear
 
 for item in "$@"; do
-  msg="${item%%:*}"
-  IFS=',' read -r -a markers <<< "${item#*:}"
+  msg="${item%:*}"
+  IFS=',' read -r -a markers <<< "${item##*:}"
   echo -n "${msg}"
   for marker in "${markers[@]}"; do
     while [ ! -f "${marker}" ]; do

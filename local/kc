@@ -108,10 +108,12 @@ cluster_config() {
 
 # kind_run <args...> : rootless podman needs a delegated cgroup scope (https://kind.sigs.k8s.io/docs/user/rootless/)
 kind_run() {
+  local kind
+  kind=$(kind_bin) || return 1
   if [ "$ENGINE" = podman ] && [ "$(id -u)" != 0 ] && command -v systemd-run > /dev/null; then
-    systemd-run --user --scope --quiet -p Delegate=yes "$(kind_bin)" "$@"
+    systemd-run --user --scope --quiet -p Delegate=yes "$kind" "$@"
   else
-    "$(kind_bin)" "$@"
+    "$kind" "$@"
   fi
 }
 
@@ -120,11 +122,15 @@ cmd_build() {
   $ENGINE build -t "$(runner_image)" "$ROOT/local/runner" || die "failed to build runner image"
 }
 
-cmd_up() {
-  local host_ports=1 image node_ip
-  [ "${1:-}" = "--no-host-ports" ] && host_ports=0
+# checks before anything is created (a failure here must not trigger a cleanup of an existing setup)
+check_up() {
+  kind_bin > /dev/null
   if $ENGINE inspect "$RUNNER" > /dev/null 2>&1; then
     die "$SCENARIO is already up (use 'local/kc down $SCENARIO' first)"
+  fi
+  # stale pod logs from an incomplete 'down' would be grepped by verify scripts
+  if [ -n "$(ls -A "$STATE/pods" "$STATE/containers" 2> /dev/null)" ]; then
+    die "stale pod logs in $STATE (run 'local/kc down $SCENARIO' first)"
   fi
   # several kind clusters exhaust the default inotify limits (kube-proxy fails with "too many open files")
   if [ "$(sysctl -n fs.inotify.max_user_instances 2> /dev/null || echo 512)" -lt 512 ] \
@@ -135,10 +141,18 @@ cmd_up() {
     && [ "$(jq -r '.backend.imageid' "$ROOT/$SCENARIO/index.json")" = "kubernetes-kubeadm-2nodes" ]; then
     info "WARNING: fs.inotify.max_user_instances < 512, 2-node scenarios may fail (pods crashing with inotify errors, see README troubleshooting)"
   fi
+}
+
+cmd_up() {
+  local host_ports=1 image node_ip
+  [ "${1:-}" = "--no-host-ports" ] && host_ports=0
+  check_up
   mkdir -p "$STATE/pods" "$STATE/containers"
 
   image=$(runner_image)
   $ENGINE image inspect "$image" > /dev/null 2>&1 || cmd_build
+  # 'down' removes root-owned pod logs with this image (the Dockerfile and thus the tag may change meanwhile)
+  echo "$image" > "$STATE/runner-image"
 
   info "creating kind cluster $CLUSTER"
   cluster_config $host_ports > "$STATE/kind.yaml"
@@ -182,7 +196,9 @@ cmd_down() {
   info "removing runner $RUNNER and kind cluster $CLUSTER"
   mkdir -p "$(dirname "$STATE")"
   $ENGINE rm -f "$RUNNER" > /dev/null 2>&1 || true
-  if ! kind_run delete cluster --name "$CLUSTER" 2> "$STATE.delete.log"; then
+  if ! (kind_bin) > /dev/null 2>&1; then
+    info "kind not found, skipping deletion of cluster $CLUSTER"
+  elif ! kind_run delete cluster --name "$CLUSTER" 2> "$STATE.delete.log"; then
     # ubuntu apparmor may deny podman stopping its rootless network helper (cosmetic, see README troubleshooting)
     if [ -z "$($ENGINE ps -aq --filter "label=io.x-k8s.kind.cluster=$CLUSTER" 2> /dev/null)" ]; then
       info "cluster $CLUSTER removed (ignored podman network cleanup warning, details: $STATE.delete.log)"
@@ -192,14 +208,20 @@ cmd_down() {
   fi
   # pod logs are written by (container) root, remove them through the engine
   if [ -d "$STATE" ]; then
-    $ENGINE run --rm -v "$STATE:/state" --entrypoint sh "$(runner_image)" -c 'rm -rf /state/pods /state/containers' > /dev/null 2>&1 || true
+    local image
+    image=$(cat "$STATE/runner-image" 2> /dev/null || runner_image)
+    $ENGINE image inspect "$image" > /dev/null 2>&1 || image=$(runner_image)
+    $ENGINE run --rm -v "$STATE:/state" --entrypoint sh "$image" -c 'rm -rf /state/pods /state/containers' > /dev/null 2>&1 || true
     rm -rf "$STATE" 2> /dev/null || true
+    [ ! -e "$STATE" ] || info "WARNING: could not remove $STATE (root-owned pod logs), remove it manually"
   fi
 }
 
 cmd_test() {
   local rc=0
-  cmd_up --no-host-ports || rc=$?
+  check_up
+  # subshell: die() in cmd_up must not skip the cleanup below
+  (cmd_up --no-host-ports) || rc=$?
   if [ $rc -eq 0 ]; then
     python3 "$ROOT/local/test/run_scenario.py" \
       --engine "$ENGINE" --runner "$RUNNER" --scenario-dir "$ROOT/$SCENARIO" \

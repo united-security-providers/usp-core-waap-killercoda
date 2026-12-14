@@ -151,8 +151,11 @@ class Shell:
         output = []
         deadline = time.time() + timeout
         while True:
+            remaining = deadline - time.time()
+            if remaining <= 0:
+                return None, "".join(output)
             try:
-                line = self.lines.get(timeout=max(0.1, deadline - time.time()))
+                line = self.lines.get(timeout=remaining)
             except queue.Empty:
                 return None, "".join(output)
             if line is None:
