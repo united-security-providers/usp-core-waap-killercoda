@@ -8,7 +8,7 @@ SPDX-License-Identifier: GPL-3.0-only
 
 Changes to the [USP Killercoda](https://killercoda.com/united-security-providers) scenarios using [common-changelog.org](https://common-changelog.org/) format.
 
-## [Unreleased]
+## [2026-50] - 2026-12-14
 
 ### Changed
 
