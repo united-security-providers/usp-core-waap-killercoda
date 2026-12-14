@@ -6,162 +6,100 @@ SPDX-License-Identifier: GPL-3.0-only
 
 # USP Core WAAP killercoda scenarios
 
-This repository contains the scenarios published via [killercoda](https://killercoda.com/)
+Hands-on scenarios showing the features of [USP Core WAAP](https://www.united-security-providers.ch/), a Web Application and API Protection running in Kubernetes. Each scenario guides you step by step through a real setup (Kubernetes cluster, backend application, USP Core WAAP) right from your terminal.
 
-## List of scenarios
+## Two ways to run a scenario
 
-* usp-core-waap-intro            : entry-level scenario to show-case the Core WAAP using Core Rule Set protection (preventing OWASP Juice Shop SQL-injection)
-* usp-core-waap-error-mapping    : scenario to show-case the Core WAAP error pages feature
-* usp-core-waap-fp-intro         : scenario to show-case Core WAAP Core Rule Set false-positives manual handling
-* usp-core-waap-fp-autolearn     : scenario to show-case Core WAAP Core Rule Set false-positives auto-learning
-* usp-core-waap-virtual-patch    : scenario to show-case Core WAAP virtual patching feature
-* usp-core-waap-openapi-intro    : scenario to show-case Core WAAP OpenAPI spec validation feature
-* usp-core-waap-csrf-protection  : scenario to show-case Core WAAP CSRF policy feature
-* usp-core-waap-header-filtering : scenario to show-case Core WAAP header filtering feature
-* usp-core-waap-graphql          : scenario to show-case Core WAAP GraphQL filtering feature
-* usp-core-waap-argocd           : scenario to show-case Core WAAP devops integration
-* usp-core-waap-kyverno          : scenario to show-case Core WAAP global policies using Kyverno
+| | Online on killercoda | Locally (kind) |
+|---|---|---|
+| **What you need** | a web browser (killercoda account) | Linux or Windows (WSL2) with `docker` or `podman`, `jq`, `python3`, `make` |
+| **Environment** | Kubernetes cluster provided by [killercoda](https://killercoda.com/united-security-providers) | [kind](https://kind.sigs.k8s.io/) cluster on your machine, a runner container mimics the killercoda host |
+| **Start** | open the scenario URL (see [list below](#scenarios)) | `make up SCENARIO=<scenario>` and `make shell SCENARIO=<scenario>` |
+| **Instructions** | rendered next to the terminal | left pane of the terminal (tmux), or scenario markdown on github |
+| **Check a step** | `CHECK` button | `kc-next` |
+| **Web UIs (traffic)** | killercoda traffic links | `http://localhost:<node-port>` |
+| **Time limit** | limited session duration | none (`make down SCENARIO=<scenario>` to clean up) |
 
-**Keep in mind when renaming directories the killercoda scenario URL will change!**
+Using killercoda is the easiest way to get started, running locally is useful when you want to take your time, work offline from the killercoda platform or experiment beyond the scenario.
 
-The order of the scenarios without a `structure.json` will be according the scenario title alphabetically sorted! Use the following command to identify wrong top-level paths inside your `structure.json` file:
+## Scenarios
 
-```shell
-for d in $(jq -r '.items[].path' structure.json);do ls -d $d;done
-```
+| Scenario | Topic | killercoda | Local run |
+|---|---|---|---|
+| [usp-core-waap-intro](usp-core-waap-intro/) | entry-level: Core Rule Set protection (preventing OWASP Juice Shop SQL-injection) | [start](https://killercoda.com/united-security-providers/scenario/usp-core-waap-intro) | `make up SCENARIO=usp-core-waap-intro` |
+| [usp-core-waap-fp-intro](usp-core-waap-fp-intro/) | Core Rule Set false-positives manual handling | [start](https://killercoda.com/united-security-providers/scenario/usp-core-waap-fp-intro) | `make up SCENARIO=usp-core-waap-fp-intro` |
+| [usp-core-waap-fp-autolearn](usp-core-waap-fp-autolearn/) | Core Rule Set false-positives auto-learning | [start](https://killercoda.com/united-security-providers/scenario/usp-core-waap-fp-autolearn) | `make up SCENARIO=usp-core-waap-fp-autolearn` |
+| [usp-core-waap-error-mapping](usp-core-waap-error-mapping/) | error pages (information leakage prevention) | [start](https://killercoda.com/united-security-providers/scenario/usp-core-waap-error-mapping) | `make up SCENARIO=usp-core-waap-error-mapping` |
+| [usp-core-waap-openapi-intro](usp-core-waap-openapi-intro/) | OpenAPI spec validation | [start](https://killercoda.com/united-security-providers/scenario/usp-core-waap-openapi-intro) | `make up SCENARIO=usp-core-waap-openapi-intro` |
+| [usp-core-waap-virtual-patch](usp-core-waap-virtual-patch/) | virtual patching | [start](https://killercoda.com/united-security-providers/scenario/usp-core-waap-virtual-patch) | `make up SCENARIO=usp-core-waap-virtual-patch` |
+| [usp-core-waap-csrf-protection](usp-core-waap-csrf-protection/) | CSRF policy | [start](https://killercoda.com/united-security-providers/scenario/usp-core-waap-csrf-protection) | `make up SCENARIO=usp-core-waap-csrf-protection` |
+| [usp-core-waap-header-filtering](usp-core-waap-header-filtering/) | header filtering | [start](https://killercoda.com/united-security-providers/scenario/usp-core-waap-header-filtering) | `make up SCENARIO=usp-core-waap-header-filtering` |
+| [usp-core-waap-graphql](usp-core-waap-graphql/) | GraphQL filtering | [start](https://killercoda.com/united-security-providers/scenario/usp-core-waap-graphql) | `make up SCENARIO=usp-core-waap-graphql` |
+| [usp-core-waap-argocd](usp-core-waap-argocd/) | DevOps integration (Argo CD), 2 nodes | [start](https://killercoda.com/united-security-providers/scenario/usp-core-waap-argocd) | `make up SCENARIO=usp-core-waap-argocd` |
+| [usp-core-waap-kyverno](usp-core-waap-kyverno/) | global policies using Kyverno, 2 nodes | [start](https://killercoda.com/united-security-providers/scenario/usp-core-waap-kyverno) | `make up SCENARIO=usp-core-waap-kyverno` |
 
-## Reuse software
+All scenarios are also listed on the [United Security Providers killercoda profile](https://killercoda.com/united-security-providers). If you are new to USP Core WAAP start with `usp-core-waap-intro`.
 
-This project is [reuse software](https://reuse.software/) compliant and shall remain to be!
+## Run a scenario on killercoda
 
-Having the [reuse tool](https://github.com/fsfe/reuse-tool) installed, execute
+1. open the scenario link from the [table above](#scenarios) (login with a killercoda account if requested)
+1. wait for the environment to be set up (shown in the terminal)
+1. follow the instructions, click on code blocks to execute them in the terminal and press `CHECK` to continue with the next step
 
-```shell
-reuse lint
-```
+## Run a scenario locally
 
-in the project root directory to verify compatibility!
+Every scenario can be run in a local kind cluster: a "runner" container acts as the killercoda host and executes the same setup and verification scripts as killercoda does.
 
-Once new files were added, using the `reuse` tool include the required headers by using
+### Prerequisites
 
-```shell
-reuse annotate -l GPL-3.0-only -y 2025 -c "United Security Providers AG, Switzerland"  [new-files]
-```
+* Linux or Windows with [WSL2](https://learn.microsoft.com/windows/wsl/) (run all commands within the WSL2 distribution), macOS is untested
+* `docker` (on Windows i.e. Docker Desktop with WSL2 backend) or `podman` (rootless works)
+* `jq`, `python3`, `make` and `git`
+* [kind](https://kind.sigs.k8s.io/) (or run `local/kc tools` to download a pinned version to `local/.bin/`)
 
-as an example and then again verify compatibility by running `reuse lint`.
-
-## Core WAAP Artifact access
-
-The Core WAAP project uses three types of artifacts which are
-
-* one Helm chart
-* one Operator container image
-* one Base and multiple side-car container images
-
-These artifacts are [pushed to different registries](https://wiki.swisscom.com/display/USPWAM/USP+Container+delivery#USPContainerdelivery-ContainerRegistryInfrastructure) where the Azure Dev Registry `devuspregistry.azurecr.io` is to be used for Kilercoda scenarios (otherwise RCs are not available to develop scenarios).
-
-Since access to all these artifacts is restricted (customers use a dedicated access token) there is also one [dedicated access token](https://portal.azure.com/#@usplabsesdev.onmicrosoft.com/resource/subscriptions/2e78d607-0ada-406c-a87d-07cd55718b63/resourceGroups/dev-acr-rg/providers/Microsoft.ContainerRegistry/registries/devuspregistry/token) `killercoda` (using the `corewaap-demo` scope map) giving access to the following repositories:
-
-* helm/usp/core/waap/usp-core-waap-operator : access to the helm chart
-* usp/core/waap/demo/* : access to container images (for base Core WAAP as of 2024-Q4 demo image the others selected versions used by killercoda)
-
-|OriginalRepo                                 | DemoRepo                                          | KillercodaAccess | Remarks                                   |
-|---------------------------------------------|---------------------------------------------------|------------------|-------------------------------------------|
-|helm/usp/core/waap/usp-core-waap-operator    | n/a                                               | OriginalRepo     | no demo artifact wanted                   |
-|usp/core/waap/usp-core-waap-operator         | usp/core/waap/**demo**/usp-core-waap-operator         | DemoRepo         | selected images copied to demo repository (no dedicated demo image avilable yet **manually copy needed**) |
-|usp/core/waap/usp-core-waap-proxy                  | usp/core/waap/**demo**/usp-core-waap-proxy-**demo** | DemoRepo         | dedicated demo image (image name "-demo") built via release process (**no need to manually copy**)|
-|usp/core/waap/usp-core-waap-ext-proc-icap    | usp/core/waap/demo/usp-core-waap-ext-proc-icap    | DemoRepo         | selected images copied to demo repository  (no dedicated demo image avilable yet) |
-|usp/core/waap/usp-core-waap-ext-proc-openapi | usp/core/waap/demo/usp-core-waap-ext-proc-openapi | DemoRepo         | selected images copied to demo repository  (no dedicated demo image avilable yet) |
-|usp/core/waap/usp-core-waap-ext-proc-...     | usp/core/waap/demo/usp-core-waap-ext-proc-...     | DemoRepo         | selected images copied to demo repository unless dedicated demo image is available |
-
-Note: when copying an image to another repository the storage usage does not change (Azure Container Registry recognizes the same image and links the object only)
-
-The reason to manually copy images from `OriginalRepo` to `DemoRepo` is to control access to images (ACR does not support controlling image access only repository level). By this we also get a "view" on what images are used by public use-case like Killercoda (i.e. Killercoda uses openapi side car version 0.0.3 although 0.0.4 and 0.0.5 are released too).
-
-In order to make a version available in the `DemoRepo` login to the `devuspregistry.azurecr.io` (using `usp-ci-bob` access token granting write access) and
-
-1. pull original artifact
-1. tag artifact into demo repository
-1. push artifact to the demo repository
-
-in the following example the `usp-core-waap-operator:1.0.1` artifact will be copied to the demo repository for being accessed by Killercoda scenarios:
+### Usage
 
 ```shell
-docker pull devuspregistry.azurecr.io/usp/core/waap/usp-core-waap-operator:1.0.1
-docker tag devuspregistry.azurecr.io/usp/core/waap/demo/usp-core-waap-operator:1.0.1
-docker push devuspregistry.azurecr.io/usp/core/waap/demo/usp-core-waap-operator:1.0.1
+git clone https://github.com/united-security-providers/usp-core-waap-killercoda.git
+cd usp-core-waap-killercoda
+
+make up SCENARIO=usp-core-waap-intro     # create cluster, start the scenario
+make shell SCENARIO=usp-core-waap-intro  # open the killercoda-like terminal
+make down SCENARIO=usp-core-waap-intro   # remove cluster and runner when done
 ```
 
-For more information also read internal [Core WAAP build wiki](https://git.u-s-p.local/core-waap/core-waap-build/-/wikis/Core-WAAP-Release-Process/)
+The terminal is split (tmux): the instructions of the current step on the left, the shell on the right. Follow the scenario steps and use
 
-## Rules and guidelines
+* `kc-next` : verify the current step (like `CHECK`) and continue with the next one
+* `kc-verify [n]`, `kc-step n`, `kc-text [n]`, `kc-help`
 
-* use the term 'USP Core WAAP' (and not 'Core Waap' - note the uppercase waap)
-* in addition also make sure to add an "overview" section at first for every step (not on intro/finish) which outlines what will be covered within this step.
-* make sure to include the icon-set overview on the first `intro.text` Element (linked via `index.json`) of the scenario (see below)
+Basic tmux handling (`Ctrl-b` is the tmux prefix: press `Ctrl` + `b`, release, then press the key):
 
-**intro icon-set example**
-```markdown
-Throughout the scenario, the following conventions are used:
+| Action | How |
+|--------|-----|
+| switch between instructions and shell | click into the pane, or `Ctrl-b o` (or `Ctrl-b` + arrow key) |
+| scroll the instructions | mouse wheel or arrow keys / `PgUp` / `PgDn` in the left pane (`q` re-renders the text, e.g. after resizing the window) |
+| scroll the shell output | mouse wheel, or `Ctrl-b [` then arrow keys / `PgUp` (`q` to leave scroll mode) |
+| select and copy text | hold `Shift` while selecting with the mouse, then copy as usual in your terminal (e.g. `Ctrl-Shift-c`); on macOS terminals use `Option` instead of `Shift` |
+| paste into the shell | as usual in your terminal (e.g. `Ctrl-Shift-v`, middle click) |
+| zoom a pane to full window (and back) | `Ctrl-b z` |
+| detach (scenario keeps running) | `Ctrl-b d`, re-attach with `make shell SCENARIO=<scenario>` |
+| close the terminal | `exit` in the shell |
 
-> &#10071; Important information
+Prefer a single plain shell without tmux? Use `KC_NO_TMUX=1 make shell SCENARIO=<scenario>` (instructions then via `kc-text`).
 
-> &#128270; Additional details
+Node-ports (30022 30070 30080 30081 30090) are accessible from your browser via `http://localhost:<port>` (instead of the killercoda traffic links). Setup logs are in `/var/log/killercoda/` within the terminal (or `local/kc logs <scenario>`).
 
-> &#8987; Wait for a condition prior to continue
-```
+### Troubleshooting
 
-**step overview example**
-```markdown
-&#127919; In this step you will:
+* **rootless podman** requires cgroup delegation, `local/kc` therefore runs kind within `systemd-run --user --scope -p Delegate=yes` (see [kind rootless](https://kind.sigs.k8s.io/docs/user/rootless/))
+* **inotify limits**: kube-proxy failing with "too many open files" (several clusters at once) or pods of 2-node scenarios crashing with inotify errors (i.e. envoy `inotify_fd_ >= 0`): raise the limits (`sudo sysctl fs.inotify.max_user_instances=512 fs.inotify.max_user_watches=524288`, persist in `/etc/sysctl.d/`), with the default limits run one single-node scenario at a time (`local/kc up` refuses a second cluster)
+* **"rootless netns: kill network process: permission denied"** on `down` (ubuntu): apparmor denies podman stopping its network helper; harmless (ignored by `local/kc`), to get rid of it add `signal (receive) peer=podman,` to `/etc/apparmor.d/local/usr.bin.pasta` and reload it (`sudo apparmor_parser -r /etc/apparmor.d/usr.bin.pasta`)
 
-* Inspect the logs of USP Core WAAP
-* Reconfigure the USP Core WAAP instance to ...
-* Check the logs to verify false positives are gone
-```
+## Contributing
 
-and then use headings (level 3) for each mentioned point...
+Want to write or modify a scenario? See [DEVELOPMENT.md](DEVELOPMENT.md).
 
-## Scenario development
+## License
 
-Read through the [killercoda creator documentation](https://killercoda.com/creators) and check the existing scenario examples at
-
-* [https://github.com/killercoda/scenario-examples.git](https://github.com/killercoda/scenario-examples.git)
-* [https://github.com/killercoda/scenario-examples-courses.git](https://github.com/killercoda/scenario-examples-courses.git)
-
-In order to modify [USP killercoda scenarios](https://killercoda.com/united-security-providers) one has to...
-
-1. [create a fork](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) of the "live" repo https://github.com/united-security-providers/usp-core-waap-killercoda (i.e. https://github.com/usp-rol/usp-core-waap-killercoda-dev as rol did)
-1. head over to [your killercoda creator profiles](https://killercoda.com/creator/profiles) and select the profile (or create one if there is none)
-1. select **repository** option (URL being `https://killercoda.com/creator/repository/$your-profile-name`) and [configure your fork repo](https://killercoda.com/creators/get-started)
-1. Repo Name will be **everything after github.com/** from your fork created (i.e. usp-rol/usp-core-waap-killercoda-dev) and configure your branch (usually main)
-1. Add deployment key from your [creator repository](https://killercoda.com/creator/repository) to your github fork (settings => Deploy keys)
-1. Add Github webhook config from your [creator repository](https://killercoda.com/creator/repository) to your github fork (settings => Webhooks)
-
-Test your killercoda profile https://killercoda.com/$your-profile-name and modify your fork repo by pushing to github (start with a markdown modification for example)
-
-## Release development work
-
-Once you are satisfied with your modifications (probably let them test by another team member) you then can update the "live" repo by **contributing back** via github.com to the upstream repo (consider reading through [github.com documentation](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/working-with-forks/fork-a-repo) if unsure of how to do that).
-
-## Debugging intro scripts
-
-For intro scripts only there are default logs available on the console in
-
-* `/var/log/killercoda/background0_stdout.log`
-* `/var/log/killercoda/background0_stderr.log`
-
-or accessible via https://killercoda.com/creator/debug/$your-profile-name
-
-## Known issues
-
-as it seems a background script outside the "intro" section will timeout after 10s and thus end in the UI showing "background script failed".
-to mitigate this execute another script not waiting for finishing (and probably use [foreground/background communication](https://github.com/killercoda/scenario-examples/tree/main/foreground-background-scripts-multi-step)):
-
-```shell
-#!/bin/bash
-
-# trigger an external script
-bash ~/.scenario_staging/long-running-script.sh &
-exit 0
-```
+This project is licensed under [GPL-3.0-only](LICENSES/GPL-3.0-only.txt) and is [reuse](https://reuse.software/) compliant.

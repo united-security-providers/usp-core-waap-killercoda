@@ -21,4 +21,10 @@ Then execute an SQL-injection by logging in with username/password shown below:
 
 **Once you've finished close the Juiceshop browser window again.**
 
+<!-- test:exec
+# local test only: browser login using SQL-injection
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Content-Type: application/json' -H 'Origin: http://localhost:30080' -d "{\"email\":\"' OR true;\",\"password\":\"fail\"}" http://localhost:30080/rest/user/login
+-->
+
+
 At last confirm that you succeeded by pressing `CHECK`{{}}

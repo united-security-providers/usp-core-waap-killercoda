@@ -19,6 +19,12 @@ Open the [Attacker Website]({{TRAFFIC_HOST1_30070}}/waap.html) again.
 ### Hack "Username"
 
 *Click the "Hack Username" button* - this will send the "evil" request to the OWASP Juice Shop and change the "Username".
+
+<!-- test:exec
+# local test only: attacker page form submit (cross-site request, blocked)
+curl -s -o /dev/null -w '%{http_code}\n' -b "token=$KC_TOKEN" -H 'Origin: http://localhost:30070' -d 'username=hacked' http://localhost:30090/profile
+-->
+
 This time, you will receive an error response from Core WAAP with the message "Invalid origin".
 
 * In the "OWASP Juice Shop" browser tab, go to the "profile" page (or reload it) to verify that
